@@ -28,17 +28,12 @@ mysql> select * from blog_info;
 mysql> select * from users;
 Empty set (0.00 sec)
 
- select 0
-
- get uv_tag
-
- get TR_SESSION_ID
-
- select 1
-
- get title
-
- get menus
+    select 0
+    get uv_tag
+    get TR_SESSION_ID
+    select 1
+    get title
+    get menus
 
 都是为空.配置好数据库，并保存基本的缓存信息
 
