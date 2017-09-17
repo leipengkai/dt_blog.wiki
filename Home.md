@@ -11,11 +11,17 @@ Cookie其实还可以用在一些方便用户的场景下，设想你某次登�
 #### 创建数据库或更新表
 python main.py upgradedb
 mysql> select * from blog_info;
+
 +----+-------+-----------------------------------------------+---------+
+
 | id | title | signature                                     | navbar  |
+
 +----+-------+-----------------------------------------------+---------+
+
 |  1 | femn  | 基于tornado的分布式博客！— by femn            | inverse |
+
 +----+-------+-----------------------------------------------+---------+
+
 1 row in set (0.00 sec)
 
 mysql> select * from users;
@@ -31,7 +37,7 @@ Empty set (0.00 sec)
 都是为空
 配置好数据库，并保存基本的缓存信息
 
-#### 启动服务
+### 启动服务
 python main.py --master=true --port=8888
   1.1 加载session缓存,保存在0数据库中，
   1.2 其中session是个dict,只有用户登陆时才会产生，(用户登陆状态或保持用户时)并可以在结束任何一个请求之前改变session的数据并保存在redis中(base.py on_finish)
@@ -42,7 +48,7 @@ python main.py --master=true --port=8888
  get TR_SESSION_ID的Session_id 还没有登陆，所以还是为空
  get uv
 
-#### 加载redis消息监听客户端
+### 加载redis消息监听客户端
  select 1
  通过loop.add_callback和yield实现这面的功能
  2.1 一启动就 实现订阅功能,只有此一个频道并且只订阅一次，目前只是一个client订阅一个频道
@@ -55,7 +61,7 @@ python main.py --master=true --port=8888
     get uv
     "0"
 
-#### localhost:8888
+### localhost:8888
  3.1 之后的所有请求都会通过Loop的回调函数，使用pub_call更新redis 1缓存，给订阅者(客户端)发布的信息
     get uv
     "1"
@@ -63,6 +69,6 @@ python main.py --master=true --port=8888
     get uv
     "2"
 
-#### http://localhost:8888/super/init
-    发表博客时，先将内容直接操作MYSQL,然后缓存REDIS 1的博客数量而已，并没有博客的内容
-    还得读取MYSQL，当Redis 1没有的缓存时
+### http://localhost:8888/super/init
+发表博客时，先将内容直接操作MYSQL,然后缓存REDIS 1的博客数量而已，并没有博客的内容
+ 还得读取MYSQL，当Redis 1没有的缓存时
