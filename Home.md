@@ -10,6 +10,7 @@ Cookie其实还可以用在一些方便用户的场景下，设想你某次登�
 
 #### 创建数据库或更新表
 python main.py upgradedb
+
 mysql> select * from blog_info;
 
 +----+-------+-----------------------------------------------+---------+
@@ -28,47 +29,71 @@ mysql> select * from users;
 Empty set (0.00 sec)
 
  select 0
+
  get uv_tag
+
  get TR_SESSION_ID
 
  select 1
+
  get title
+
  get menus
-都是为空
-配置好数据库，并保存基本的缓存信息
+
+都是为空.配置好数据库，并保存基本的缓存信息
 
 ### 启动服务
 python main.py --master=true --port=8888
   1.1 加载session缓存,保存在0数据库中，
+
   1.2 其中session是个dict,只有用户登陆时才会产生，(用户登陆状态或保持用户时)并可以在结束任何一个请求之前改变session的数据并保存在redis中(base.py on_finish)
-  1.3 数据格式:{u'messages': [{u'category': u'success', u'message': u'\u521b\u5efa\u6210\u529f!'}],u'login_user':User}
+
+  1.3 数据格式:{u'messages': [{u'category': u'success', u'message': 
+u'\u521b\u5efa\u6210\u529f!'}],u'login_user':User}
+
   1.4 同时为了获得session的信息，此类还传入了request_handler，设置名为TR_SESSION_ID的Cookie来跟踪Session_id
+
   1.5 同时有一个uv_tag的Cookie，值为datetime.date.today()，来计数uv,并且缓存到 redis 1这个数据库中和MYSQL中
+
  select 0
+
  get TR_SESSION_ID的Session_id 还没有登陆，所以还是为空
+
  get uv
 
 ### 加载redis消息监听客户端
+
  select 1
+
  通过loop.add_callback和yield实现这面的功能
+
  2.1 一启动就 实现订阅功能,只有此一个频道并且只订阅一次，目前只是一个client订阅一个频道
+
     通过yield阻塞并保持连接
+
  2.2 而后读取站点的缓存信息(SiteCacheService.query_all)，如果没有信息，则从MYSQL数据库去读取，并更新缓存
- 	get title
- 	"femn"
- 	get menus
-    "[]"
-    get uv
-    "0"
+ get title
+
+ "femn"
+
+ get menus
+
+ "[]"
+
+ get uv
+
+ "0"
 
 ### localhost:8888
  3.1 之后的所有请求都会通过Loop的回调函数，使用pub_call更新redis 1缓存，给订阅者(客户端)发布的信息
+
     get uv
     "1"
  使用另一个浏览器访问 localhost:8888
+
     get uv
     "2"
 
 ### http://localhost:8888/super/init
 发表博客时，先将内容直接操作MYSQL,然后缓存REDIS 1的博客数量而已，并没有博客的内容
- 还得读取MYSQL，当Redis 1没有的缓存时
+还得读取MYSQL，当Redis 1没有的缓存时
